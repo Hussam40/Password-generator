@@ -1,41 +1,80 @@
+import os
+import time
 import random
 import string
 
-print('| Welcome to the password generator |\n')
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
 
-def create_password():
-       def get_number(message):
-              while True:
-                     try:
-                            return int(input(message))
-                     except ValueError:
-                            print('Please enter a number')
+class PasswordGenerator:
+    def __init__(self):
+        self.digits_pool = string.digits
+        self.letters_pool = string.ascii_letters
+        self.symbols_pool = string.punctuation
 
-       numbers = get_number('\nHow many numbers do you want in the password: ')
-       letters = get_number('How many letters do you want in the password: ')
-       symbols = get_number('How many symbols do you want in the password: ')
+    def _get_valid_integer(self, message):
+        while True:
+            try:
+                value = int(input(message))
+                if value < 0:
+                    print('[!] Error: Number cannot be negative.')
+                    continue
+                return value
+            except ValueError:
+                print('[!] Error: Please enter a valid number.')
 
-       number = random.choices(string.digits, k= numbers)
-       letter = random.choices(string.ascii_letters, k= letters)
-       symbol = random.choices(string.punctuation, k= symbols)
+    def generate_password(self):
+        print("--- Password Configuration ---")
+        
+        num_count = self._get_valid_integer('\nHow many numbers do you want in the password: ')
+        let_count = self._get_valid_integer('How many letters do you want in the password: ')
+        sym_count = self._get_valid_integer('How many symbols do you want in the password: ')
 
+        if num_count == 0 and let_count == 0 and sym_count == 0:
+            print('\n[!] Error: Password length cannot be 0.')
+            time.sleep(2)
+            return True
 
-       password = (number) + (letter) + (symbol)
-       password_list = list(password)
+        chosen_digits = random.choices(self.digits_pool, k=num_count)
+        chosen_letters = random.choices(self.letters_pool, k=let_count)
+        chosen_symbols = random.choices(self.symbols_pool, k=sym_count)
 
-       random.shuffle(password_list)
-       password = "".join(password_list)
+        password_pool = chosen_digits + chosen_letters + chosen_symbols
+        
+        random.shuffle(password_pool)
+        
+        final_password = "".join(password_pool)
 
-       print(f'\nGenerated password:\n{password}')
+        clear_screen()
+        print("=======================================")
+        print("          PASSWORD GENERATED           ")
+        print("=======================================")
+        print(f'\nGenerated Password:\n👉 {final_password}')
+        print("\n=======================================")
+        
+        return self.ask_to_continue()
 
-create_password()
+    def ask_to_continue(self):
+        while True:
+            choice = input('\nDo you want to create another password (Yes/No)? ').strip().lower()
+            if choice in ['yes', 'y']:
+                return True
+            elif choice in ['no', 'n']:
+                return False
+            else:
+                print('Please enter "Yes" or "No".')
 
-while True:
-       create_another_password = input('\nDo you want to create another password(Yes/No)? ').lower()
-       if create_another_password not in ['yes', 'no']:
-              print('Please enter "Yes" or "No"')
-       elif create_another_password == 'no':
-              print('Thank you for using our service\nExiting...')
-       else:
-              create_password()
-       
+    def start(self):
+        clear_screen()
+        print('Welcome to:\n| Advanced Password Generator System |\n')
+        
+        running = True
+        while running:
+            running = self.generate_password()
+            
+        print('\nThank you for using our service. Exiting...')
+        time.sleep(1.5)
+
+if __name__ == "__main__":
+    generator = PasswordGenerator()
+    generator.start()
